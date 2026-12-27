@@ -7,6 +7,63 @@ GPU 集群测试与验收平台前端站点 + 阿里云 FC3.0 后端。
 - **品牌**:GPUTest · 核芯
 - **域名**:[gputest.cn](https://gputest.cn)
 
+## 目标与工作模式
+
+**GPUTest · 核芯** 是 **北京品晰科技有限公司(Pinclr)的 toB 获客渠道之一**:以 **GPU 相关测试(以性能测试为主)** 的技术服务与科普内容作为引流入口,同时服务两类对象:
+
+- **面向技术受众做科普**:通过轻量化的测试与验收服务,向开发者 / 技术决策者普及 GPU 测试、性能测试相关的常识(测试标准、方法、坑点与行业数据),为品晰沉淀技术心智与流量。
+- **面向企业引流 / 服务**:以「入门(单机轻量测试)→ 综合(集群验收 / 健康审计 / 模型质量评测)」的全梯度测试与验收服务承接线索,把对 GPU 测试有需求的企业引入品晰的 toB 业务体系。
+
+### 核心原则
+
+- **以性能为主线**:性能测试为核心,稳定性与模型质量为两翼,覆盖单机 / 集群两种规模。
+- **中立第三方**:不代理、不站队,只对测试结果负责。
+- **轻量化优先**:能轻则轻,先证明「是否值得测」,再推进重型 soak / 全量验收。
+
+### 运营矩阵(五平台内容)
+
+以多渠道内容矩阵承接流量,各平台承担不同角色:
+
+| # | 平台 / 渠道 | 内容形态 | 定位 |
+|---|---|---|---|
+| 1 | 网站(gputest.cn) | 图文官网 | **主阵地**,以 GPU 测试、智算验收为主,承接 SEO 与表单留资 |
+| 2 | 微信公众号 **GPUTest** | 技术图文 | 技术文章,深度运营私域 |
+| 3 | 视频号 | 短视频为主 | 短科普视频为辅,主打渠道引流、扩圈触达 |
+| 4 | 知乎 | 长科普 | 长文科普,沉淀技术心智与搜索流量 |
+| 5 | bilibili | 长视频为主 | 长科普视频为主,建立专业信任(两平台均长短混发) |
+
+> **内容生产**:图文三渠道(网站 / 公众号 / 知乎)共用 `content/wechat/*.md` 一份 markdown 源;视频两渠道(视频号 / bilibili)独立生产,两平台均长短混发 —— bilibili 长科普视频为主、视频号短科普视频为辅,后续可由长文脚本反哺。
+
+**运营文档**:
+- 📅 [`docs/publishing-plan-2027-q1.md`](docs/publishing-plan-2027-q1.md) — 2027 Q1 月度发布计划(各平台频率 / 时间锚点 / 逐月选题 / SOP)
+- 🤖 [`docs/content-automation.md`](docs/content-automation.md) — 内容自动化制作与发布可行性调研(五平台 API 边界 / 合规红线 / 分阶段落地路线)
+
+### 工作模式(业务闭环)
+
+```
+科普内容 ──> 获客 ──> 留资 ──> 交付 ──> 报告
+    ^                                         |
+    └────────── 反哺内容与行业数据 ─────────────┘
+```
+
+| 环节 | 做法 | 落地 |
+|---|---|---|
+| 科普内容 | 一份 markdown 源,图文三渠道分发 | 网站 + 微信公众号 + 知乎(视频号 / bilibili 独立生产) |
+| 获客 | 内容 + SEO + 免费工具 | 首页内容带 / 工具带 / sitemap / robots |
+| 留资 | `/contact` 表单 → 飞书 + 企微 | `functions/api/contact.ts` + 富卡片推送 |
+| 交付 | 轻量测试 → 验收服务 | 节点 / 集群 / 网络 / 存储 / 平台五大维度 |
+| 报告 | 数据 JSON → Typst | `report-templates/` 四件套可签字 PDF |
+
+> 最终落点:以免费 / 轻量测试建立信任,把有 GPU 测试与验收需求的企业传导为品晰的 toB 客户。整条链路是**引流 + 转化**,本站本身不追求独立闭环。
+
+### 服务分层(从入门到综合)
+
+| 层级 | 产品 | 报告模板 |
+|---|---|---|
+| 入门 | 单机批量测试(¥1,200 起 / 台) | `single-node.typ` |
+| 进阶 | 集群韧性 / 吞吐 / 训练一致性 | `health-audit.typ` |
+| 综合 | AIDC 项目验收 / 模型质量评测 | `acceptance.typ` / `model-quality.typ` |
+
 ---
 
 ## 技术栈
@@ -51,6 +108,9 @@ pnpm preview        # 本地起生产构建产物
 
 ```
 gputest.cloud/
+├── docs/                        # 运营与自动化文档
+│   ├── publishing-plan-2027-q1.md  # 2027 Q1 月度发布计划
+│   └── content-automation.md       # 内容自动化制作/发布可行性调研
 ├── content/wechat/             # markdown 文章源(/articles 与公众号导出共用)
 ├── functions/                  # 平台无关 fetch handlers
 │   ├── _lib/                   # 共享:auth / wechat / notify / sign / types
@@ -242,13 +302,15 @@ FC3.0 没有原生 KV,`functions/_aliyun/index.ts` 中实现了内存版 fallbac
 
 ## 内容发布
 
-文章源统一在 `content/wechat/*.md`(frontmatter + markdown 正文),三个目标渠道共用同一份源文件:
+图文三渠道(网站 / 公众号 / 知乎)共用同一份源文件 `content/wechat/*.md`(frontmatter + markdown 正文);视频两渠道(视频号 / bilibili)独立生产。
 
 | 渠道 | 导出格式 | 发布方式 |
 |---|---|---|
 | 站内 `/articles` | 自动渲染 | git push 后自动可见 |
 | 微信公众号 | inline-style HTML | admin 复制 + Worker 推送(草稿 / 群发) |
 | 知乎专栏 | 原生 markdown + 品牌 footer | admin 复制 + 知乎编辑器粘贴 |
+| 视频号 | 短视频脚本(手动) | 短科普居辅,由技术图文二次创作,后台导出脚本引导 |
+| bilibili | 长视频脚本(手动) | 长科普居主,由长文 / 知乎深度稿脚本化,自行剪辑上传 |
 
 ### 公众号集成
 
@@ -354,6 +416,7 @@ git push origin feat/your-feature
 - [阿里云 FC3.0 文档](https://help.aliyun.com/zh/fc/) · [Serverless Devs](https://docs.serverless-devs.com/) · [OSS](https://help.aliyun.com/zh/oss/) · [DCDN](https://help.aliyun.com/zh/dcdn/)
 - [WeChat MP API 文档](https://developers.weixin.qq.com/doc/offiaccount/Getting_Started/Overview.html)
 - [飞书机器人](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot)
+- 运营文档:[2027 Q1 发布计划](docs/publishing-plan-2027-q1.md) · [内容自动化调研](docs/content-automation.md)
 
 ---
 
